@@ -338,14 +338,14 @@ When('I update Business Address', async function () {
     .click()
 
   this.addressline1 = faker.location.streetAddress()
-  await this.page.locator('//input[@id="address-1"]').clear()
-  await this.page.fill('//input[@id="address-1"]', this.addressline1)
+  await this.page.locator('//input[@id="address1"]').clear()
+  await this.page.fill('//input[@id="address1"]', this.addressline1)
 
   this.addressline2 = faker.location.secondaryAddress()
-  await this.page.locator('//input[@id="address-2"]').clear()
-  await this.page.fill('//input[@id="address-2"]', this.addressline2)
+  await this.page.locator('//input[@id="address2"]').clear()
+  await this.page.fill('//input[@id="address2"]', this.addressline2)
 
-  await this.page.locator('//input[@id="address-3"]').clear()
+  await this.page.locator('//input[@id="address3"]').clear()
 
   this.city = faker.location.city()
   await this.page.locator("//input[@id='city']").clear()
@@ -473,14 +473,14 @@ Given(
       .click()
 
     this.addressline1 = faker.location.streetAddress()
-    await this.page.locator('//input[@id="address-1"]').clear()
-    await this.page.fill('//input[@id="address-1"]', this.addressline1)
+    await this.page.locator('//input[@id="address1"]').clear()
+    await this.page.fill('//input[@id="address1"]', this.addressline1)
 
     this.addressline2 = faker.location.secondaryAddress()
-    await this.page.locator('//input[@id="address-2"]').clear()
-    await this.page.fill('//input[@id="address-2"]', this.addressline2)
+    await this.page.locator('//input[@id="address2"]').clear()
+    await this.page.fill('//input[@id="address2"]', this.addressline2)
 
-    await this.page.locator('//input[@id="address-3"]').clear()
+    await this.page.locator('//input[@id="address3"]').clear()
 
     this.city = faker.location.city()
     await this.page.locator("//input[@id='city']").clear()
@@ -504,14 +504,14 @@ Given(
   'Change the Business Address again in EnterYourBusinessAddress Page',
   async function () {
     this.addressline1 = faker.location.streetAddress()
-    await this.page.locator('//input[@id="address-1"]').clear()
-    await this.page.fill('//input[@id="address-1"]', this.addressline1)
+    await this.page.locator('//input[@id="address1"]').clear()
+    await this.page.fill('//input[@id="address1"]', this.addressline1)
 
     this.addressline2 = faker.location.secondaryAddress()
-    await this.page.locator('//input[@id="address-2"]').clear()
-    await this.page.fill('//input[@id="address-2"]', this.addressline2)
+    await this.page.locator('//input[@id="address2"]').clear()
+    await this.page.fill('//input[@id="address2"]', this.addressline2)
 
-    await this.page.locator('//input[@id="address-3"]').clear()
+    await this.page.locator('//input[@id="address3"]').clear()
 
     this.city = faker.location.city()
     await this.page.locator("//input[@id='city']").clear()
@@ -613,14 +613,14 @@ Given(
       .click()
 
     this.addressline1 = faker.location.streetAddress()
-    await this.page.locator('//input[@id="address-1"]').clear()
-    await this.page.fill('//input[@id="address-1"]', this.addressline1)
+    await this.page.locator('//input[@id="address1"]').clear()
+    await this.page.fill('//input[@id="address1"]', this.addressline1)
 
     this.addressline2 = faker.location.secondaryAddress()
-    await this.page.locator('//input[@id="address-2"]').clear()
-    await this.page.fill('//input[@id="address-2"]', this.addressline2)
+    await this.page.locator('//input[@id="address2"]').clear()
+    await this.page.fill('//input[@id="address2"]', this.addressline2)
 
-    await this.page.locator('//input[@id="address-3"]').clear()
+    await this.page.locator('//input[@id="address3"]').clear()
 
     this.city = faker.location.city()
     await this.page.locator("//input[@id='city']").clear()
@@ -639,15 +639,15 @@ Given(
 
     switch (field.toLowerCase()) {
       case 'addressline1':
-        await this.page.locator('//input[@id="address-1"]').clear()
-        await this.page.fill('//input[@id="address-1"]', this.generateValue)
+        await this.page.locator('//input[@id="address1"]').clear()
+        await this.page.fill('//input[@id="address1"]', this.generateValue)
         await this.page
           .locator("//button[normalize-space()='Continue']")
           .click()
         break
       case 'addressline2':
-        await this.page.locator('//input[@id="address-2"]').clear()
-        await this.page.fill('//input[@id="address-2"]', this.generateValue)
+        await this.page.locator('//input[@id="address2"]').clear()
+        await this.page.fill('//input[@id="address2"]', this.generateValue)
         await this.page
           .locator("//button[normalize-space()='Continue']")
           .click()
@@ -1702,9 +1702,9 @@ When(
     await this.page
       .locator("//a[normalize-space()='Enter address manually']")
       .click()
-    await this.page.locator('//input[@id="address-1"]').clear()
+    await this.page.locator('//input[@id="address1"]').clear()
     await this.page.fill(
-      '//input[@id="address-1"]',
+      '//input[@id="address1"]',
       faker.location.streetAddress()
     )
     await this.page.locator("//input[@id='city']").clear()
