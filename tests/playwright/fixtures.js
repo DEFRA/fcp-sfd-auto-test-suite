@@ -10,6 +10,73 @@ function standardUser(parallelIndex) {
   }
 }
 
+// On a real phone, typing opens the on-screen keyboard, which can cover the next button and stall
+// the click. Blurring the focused field closes it. This does nothing on desktop browsers.
+export async function closeKeyboard(page) {
+  await page.evaluate(() => document.activeElement?.blur())
+}
+
+// Diagnostic trace for mobile investigations (FLS2-544). It records what the page looks like at a
+// step: time, URL path, focused element, viewport and, for a target selector, what is at its
+// centre. It never records field values. A hung device must not hold up the test, so every call
+// is capped and its errors are ignored.
+const traceStart = Date.now()
+export async function trace(page, label, selector) {
+  let snapshot
+  try {
+    snapshot = await Promise.race([
+      page.evaluate((target) => {
+        const active = document.activeElement
+        const viewport = window.visualViewport
+        const result = {
+          ready: document.readyState,
+          path: window.location.origin + window.location.pathname,
+          focus: active ? `${active.tagName}#${active.id}` : null,
+          inner: `${window.innerWidth}x${window.innerHeight}`,
+          visual: viewport
+            ? `${Math.round(viewport.width)}x${Math.round(viewport.height)}@${Math.round(viewport.offsetTop)}`
+            : null,
+          scrollY: Math.round(window.scrollY)
+        }
+        const element = target && document.querySelector(target)
+        if (element) {
+          const box = element.getBoundingClientRect()
+          const top = document.elementFromPoint(
+            box.left + box.width / 2,
+            box.top + box.height / 2
+          )
+          result.target = {
+            box: [box.left, box.top, box.width, box.height].map(Math.round),
+            disabled: element.disabled === true,
+            atCentre: top ? `${top.tagName}#${top.id}` : null,
+            covered: top ? !element.contains(top) && top !== element : null
+          }
+        }
+        return result
+      }, selector),
+      new Promise((resolve) =>
+        setTimeout(() => resolve('no reply in 3s'), 3000)
+      )
+    ])
+  } catch (error) {
+    snapshot = `evaluate failed: ${error.message.split('\n')[0]}`
+  }
+  const line = `[trace +${Date.now() - traceStart}ms] ${label} ${JSON.stringify(snapshot)}`
+  process.stdout.write(`${line}\n`)
+  // Puts the same line in the BrowserStack session text log, next to the video.
+  const annotate = {
+    action: 'annotate',
+    arguments: { data: line.slice(0, 900), level: 'info' }
+  }
+  await Promise.race([
+    page.evaluate(
+      () => {},
+      `browserstack_executor: ${JSON.stringify(annotate)}`
+    ),
+    new Promise((resolve) => setTimeout(resolve, 3000))
+  ]).catch(() => {})
+}
+
 // Value shown next to a label in a GOV.UK summary list.
 export function summaryValue(page, label) {
   return page.locator(`dt:text-is("${label}") + dd`)
@@ -49,6 +116,9 @@ export const test = base.extend({
     try {
       context = await browser.newContext({ ...contextOptions, baseURL })
     } catch (error) {
+      process.stdout.write(
+        `[trace] newContext failed (${browser.contexts().length} existing): ${error.message.split('\n')[0]}\n`
+      )
       if (!/Only one browser context/i.test(error.message)) throw error
     }
 
@@ -117,16 +187,45 @@ export const test = base.extend({
   // A page that is already signed in. Each test gets a fresh context, so tests stay isolated.
   signedInPage: async ({ page }, use, testInfo) => {
     const { crn, password } = standardUser(testInfo.parallelIndex)
+    const device = `${testInfo.project.name} #${testInfo.parallelIndex} "${testInfo.title}"`
+    await trace(page, `${device}: before goto`)
     await page.goto('/')
-    await page.getByRole('button', { name: 'Start now' }).click()
+    await trace(page, 'after goto', '.govuk-button--start, a[role=button]')
+    const start = page.getByRole('button', { name: 'Start now' })
+    try {
+      await start.click({ timeout: 20000 })
+    } catch (error) {
+      await trace(
+        page,
+        `Start now click failed: ${error.message.split('\n')[0]}`
+      )
+      throw error
+    }
+    await trace(page, 'after Start now click', '#crn')
     // The DEFRA ID form is not ours, so its element ids are the only stable hooks.
     // iOS fill() does not wait for the page, so assert the field is visible first.
     const crnField = page.locator('#crn')
     await expect(crnField).toBeVisible()
+    await trace(page, 'crn visible', '#crn')
     await crnField.fill(crn)
+    await trace(page, 'crn filled', '#password')
     await page.locator('#password').fill(password)
-    await page.locator('#next').click()
+    await trace(page, 'password filled, keyboard likely open', '#next')
+    await closeKeyboard(page)
+    await trace(page, 'keyboard closed', '#next')
+    try {
+      await page.locator('#next').click({ timeout: 20000 })
+    } catch (error) {
+      await trace(
+        page,
+        `Sign in click failed: ${error.message.split('\n')[0]}`,
+        '#next'
+      )
+      throw error
+    }
+    await trace(page, 'after Sign in click')
     await expect(page).toHaveURL(/\/home/)
+    await trace(page, 'on /home')
     await use(page)
   },
 
