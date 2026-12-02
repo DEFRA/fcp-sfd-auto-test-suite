@@ -124,20 +124,9 @@ export async function expectErrorSummary(page, message) {
 
 let deviceContext
 
-// One iPhone 17 goto hung for the full 60s on a page that the other tests in the session loaded in
-// seconds, so give it 30s and try once more.
-async function gotoWithRetry(page, url) {
-  try {
-    await page.goto(url, { timeout: 30000 })
-  } catch (error) {
-    await trace(page, `goto failed, retrying: ${error.message.split('\n')[0]}`)
-    await page.goto(url, { timeout: 30000 })
-  }
-}
-
 // On Galaxy S25 the sign-in page sometimes loads with a 0x0 viewport while the screen shows
-// about:blank, and the Sign in click then times out (sessions 259ab344 and 0a355dcaf). The cause
-// is not known. This tries bringing the tab to the front and reloading once, and traces the result.
+// about:blank, and the Sign in click then times out. The cause is not known. Bringing the tab to
+// the front and reloading once was followed by a pass in the one session where it ran.
 async function recoverZeroViewport(page) {
   const width = await page
     .evaluate(() => window.innerWidth)
@@ -256,7 +245,7 @@ export const test = base.extend({
       // The Start now button is a link to /auth/sign-in. On real devices its click stalled while
       // the page showed the sign-in form, so go to the same URL directly. goto waits for the
       // redirect chain to finish.
-      await gotoWithRetry(page, '/auth/sign-in')
+      await page.goto('/auth/sign-in')
     } else {
       await page.goto('/')
       await trace(page, 'after goto', '.govuk-button--start, a[role=button]')
@@ -290,7 +279,7 @@ export const test = base.extend({
         else await new Promise((resolve) => setTimeout(resolve, 500))
       }
       await trace(page, `sign-in wait ended: ${outcome || 'timed out'}`)
-      if (outcome === 'form') await recoverZeroViewport(page)
+      if (outcome !== 'home') await recoverZeroViewport(page)
       if (outcome === 'home') {
         await use(page)
         return
