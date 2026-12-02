@@ -10,6 +10,20 @@ function standardUser(parallelIndex) {
   }
 }
 
+// The runner sets BROWSERSTACK_CONFIG_FILE to browserstack.mobile.yml for real devices. Real
+// devices allow one browser context and one tab for the whole session (BrowserStack docs list
+// multi-context as unsupported), so they need different handling to desktop browsers.
+export const realDevice = /mobile/i.test(
+  process.env.BROWSERSTACK_CONFIG_FILE ?? ''
+)
+
+// iOS fill() does not wait for the page, and the trace showed readyState "loading" right after a
+// click. Waiting for the load event stops a fill running against a page that is still arriving.
+// The wait is capped and never fails the test, because the next assertion will.
+export async function settle(page) {
+  await page.waitForLoadState('load', { timeout: 15000 }).catch(() => {})
+}
+
 // On a real phone, typing opens the on-screen keyboard, which can cover the next button and stall
 // the click. Blurring the focused field closes it. This does nothing on desktop browsers.
 export async function closeKeyboard(page) {
@@ -99,6 +113,7 @@ export async function openChangePage(page, name, fieldName) {
     base.skip(true, `Updating ${fieldName} is switched off by feature toggle`)
   }
   await link.click()
+  await settle(page)
 }
 
 export async function expectErrorSummary(page, message) {
@@ -108,27 +123,28 @@ export async function expectErrorSummary(page, message) {
 }
 
 export const test = base.extend({
-  // Real BrowserStack devices allow one browser context and one tab. Desktop browsers get a fresh
-  // context per test as normal. A device that refuses one has its single context reused and its
-  // cookies cleared, so tests stay isolated.
+  // Desktop browsers get a fresh context per test. A real device allows one context for the whole
+  // session and refuses a second after the first is closed, so it creates the context once, never
+  // closes it, and reuses it for later tests with its cookies cleared to keep tests isolated.
   context: async ({ browser, contextOptions, baseURL }, use) => {
-    let context
-    try {
-      context = await browser.newContext({ ...contextOptions, baseURL })
-    } catch (error) {
-      process.stdout.write(
-        `[trace] newContext failed (${browser.contexts().length} existing): ${error.message.split('\n')[0]}\n`
-      )
-      if (!/Only one browser context/i.test(error.message)) throw error
-    }
-
-    if (context) {
+    if (!realDevice) {
+      const context = await browser.newContext({ ...contextOptions, baseURL })
       await use(context)
       await context.close()
       return
     }
 
-    const shared = browser.contexts()[0]
+    let shared = browser.contexts()[0]
+    if (!shared) {
+      try {
+        shared = await browser.newContext({ ...contextOptions, baseURL })
+      } catch (error) {
+        throw new Error(
+          `Device refused a browser context and has none to reuse: ${error.message.split('\n')[0]}`,
+          { cause: error }
+        )
+      }
+    }
     await shared.clearCookies()
     await use(shared)
     await shared.clearCookies()
@@ -188,24 +204,32 @@ export const test = base.extend({
   signedInPage: async ({ page }, use, testInfo) => {
     const { crn, password } = standardUser(testInfo.parallelIndex)
     const device = `${testInfo.project.name} #${testInfo.parallelIndex} "${testInfo.title}"`
-    await trace(page, `${device}: before goto`)
-    await page.goto('/')
-    await trace(page, 'after goto', '.govuk-button--start, a[role=button]')
-    const start = page.getByRole('button', { name: 'Start now' })
-    try {
-      await start.click({ timeout: 20000 })
-    } catch (error) {
-      await trace(
-        page,
-        `Start now click failed: ${error.message.split('\n')[0]}`
-      )
-      throw error
+    await trace(page, `${device} realDevice=${realDevice}: before goto`)
+    if (realDevice) {
+      // The Start now button is a link to /auth/sign-in. On real devices its click stalled while
+      // the page showed the sign-in form, so go to the same URL directly. goto waits for the
+      // redirect chain to finish.
+      await page.goto('/auth/sign-in')
+    } else {
+      await page.goto('/')
+      await trace(page, 'after goto', '.govuk-button--start, a[role=button]')
+      try {
+        await page
+          .getByRole('button', { name: 'Start now' })
+          .click({ timeout: 20000 })
+      } catch (error) {
+        await trace(
+          page,
+          `Start now click failed: ${error.message.split('\n')[0]}`
+        )
+        throw error
+      }
     }
-    await trace(page, 'after Start now click', '#crn')
+    await trace(page, 'at sign-in', '#crn')
     // The DEFRA ID form is not ours, so its element ids are the only stable hooks.
-    // iOS fill() does not wait for the page, so assert the field is visible first.
+    // iOS fill() does not wait for the page, so wait for the field to be visible first.
     const crnField = page.locator('#crn')
-    await expect(crnField).toBeVisible()
+    await crnField.waitFor({ state: 'visible', timeout: 30000 })
     await trace(page, 'crn visible', '#crn')
     await crnField.fill(crn)
     await trace(page, 'crn filled', '#password')
@@ -237,6 +261,7 @@ export const test = base.extend({
       })
       .click()
     await expect(signedInPage).toHaveURL(/\/business-details/)
+    await settle(signedInPage)
     await use(signedInPage)
   },
 
@@ -248,6 +273,7 @@ export const test = base.extend({
       })
       .click()
     await expect(signedInPage).toHaveURL(/\/personal-details/)
+    await settle(signedInPage)
     await use(signedInPage)
   }
 })
