@@ -122,6 +122,8 @@ export async function expectErrorSummary(page, message) {
   )
 }
 
+let deviceContext
+
 export const test = base.extend({
   // Desktop browsers get a fresh context per test. A real device allows one context for the whole
   // session and refuses a second after the first is closed, so it creates the context once, never
@@ -134,20 +136,13 @@ export const test = base.extend({
       return
     }
 
-    let shared = browser.contexts()[0]
-    if (!shared) {
-      try {
-        shared = await browser.newContext({ ...contextOptions, baseURL })
-      } catch (error) {
-        throw new Error(
-          `Device refused a browser context and has none to reuse: ${error.message.split('\n')[0]}`,
-          { cause: error }
-        )
-      }
+    // The BrowserStack bridge has no browser.contexts(), so the context is kept in this worker.
+    if (!deviceContext) {
+      deviceContext = await browser.newContext({ ...contextOptions, baseURL })
     }
-    await shared.clearCookies()
-    await use(shared)
-    await shared.clearCookies()
+    await deviceContext.clearCookies()
+    await use(deviceContext)
+    await deviceContext.clearCookies()
   },
 
   page: async ({ context }, use) => {
