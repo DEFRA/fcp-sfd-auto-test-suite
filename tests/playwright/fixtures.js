@@ -124,6 +124,28 @@ export async function expectErrorSummary(page, message) {
 
 let deviceContext
 
+// On iPhone 15 the bridge runs click, fill and check once with no retry, so a role lookup made a
+// moment after navigation failed with "No elements found" on a page that had loaded (FLS2-544).
+// expect().toBeVisible() polls, so wait for the element first. Real devices only.
+function waitBeforeActing(page) {
+  if (page.waitsBeforeActing) return
+  page.waitsBeforeActing = true
+  for (const finder of ['getByRole', 'getByLabel', 'getByText']) {
+    const original = page[finder].bind(page)
+    page[finder] = (...args) => {
+      const locator = original(...args)
+      for (const action of ['click', 'fill', 'check']) {
+        const act = locator[action].bind(locator)
+        locator[action] = async (...rest) => {
+          await expect(locator).toBeVisible()
+          return act(...rest)
+        }
+      }
+      return locator
+    }
+  }
+}
+
 export const test = base.extend({
   // Desktop browsers get a fresh context per test. A real device allows one context for the whole
   // session and refuses a second after the first is closed, so it creates the context once, never
@@ -148,9 +170,12 @@ export const test = base.extend({
   page: async ({ context }, use) => {
     const existing = context.pages()[0]
     if (!existing) {
-      await use(await context.newPage())
+      const created = await context.newPage()
+      if (realDevice) waitBeforeActing(created)
+      await use(created)
       return
     }
+    if (realDevice) waitBeforeActing(existing)
     await use(existing)
     await existing.goto('about:blank').catch(() => {})
   },
@@ -220,10 +245,28 @@ export const test = base.extend({
         throw error
       }
     }
+    const crnField = page.locator('#crn')
+    if (realDevice) {
+      // The device keeps one browser for the whole session and clearCookies does not end the
+      // DEFRA ID session, so a later test can land on /home already signed in. Wait for either
+      // the form or /home. Polling avoids waitFor, which throws "Internal error" if a redirect
+      // lands mid-wait.
+      const deadline = Date.now() + 30000
+      let outcome = ''
+      while (!outcome && Date.now() < deadline) {
+        if (/\/home/.test(page.url())) outcome = 'home'
+        else if (await crnField.isVisible().catch(() => false)) outcome = 'form'
+        else await new Promise((resolve) => setTimeout(resolve, 500))
+      }
+      await trace(page, `sign-in wait ended: ${outcome || 'timed out'}`)
+      if (outcome === 'home') {
+        await use(page)
+        return
+      }
+    }
     await trace(page, 'at sign-in', '#crn')
     // The DEFRA ID form is not ours, so its element ids are the only stable hooks.
     // iOS fill() does not wait for the page, so wait for the field to be visible first.
-    const crnField = page.locator('#crn')
     await crnField.waitFor({ state: 'visible', timeout: 30000 })
     await trace(page, 'crn visible', '#crn')
     await crnField.fill(crn)
