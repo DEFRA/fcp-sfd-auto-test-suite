@@ -138,6 +138,9 @@ function waitBeforeActing(page) {
         const act = locator[action].bind(locator)
         locator[action] = async (...rest) => {
           await expect(locator).toBeVisible()
+          // On Galaxy S25 a click timed out while the numeric keyboard from the last fill was
+          // open. Blurring closes it first.
+          if (action === 'click') await closeKeyboard(page).catch(() => {})
           return act(...rest)
         }
       }
@@ -254,7 +257,11 @@ export const test = base.extend({
       const deadline = Date.now() + 30000
       let outcome = ''
       while (!outcome && Date.now() < deadline) {
-        if (/\/home/.test(page.url())) outcome = 'home'
+        // page.url() is stale on the iOS bridge, so ask the page itself.
+        const path = await page
+          .evaluate(() => window.location.pathname)
+          .catch(() => '')
+        if (path.startsWith('/home')) outcome = 'home'
         else if (await crnField.isVisible().catch(() => false)) outcome = 'form'
         else await new Promise((resolve) => setTimeout(resolve, 500))
       }
