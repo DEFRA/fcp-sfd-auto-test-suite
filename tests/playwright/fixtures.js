@@ -30,67 +30,6 @@ export async function closeKeyboard(page) {
   await page.evaluate(() => document.activeElement?.blur())
 }
 
-// Diagnostic trace for mobile investigations (FLS2-544). It records what the page looks like at a
-// step: time, URL path, focused element, viewport and, for a target selector, what is at its
-// centre. It never records field values. A hung device must not hold up the test, so every call
-// is capped and its errors are ignored.
-const traceStart = Date.now()
-export async function trace(page, label, selector) {
-  let snapshot
-  try {
-    snapshot = await Promise.race([
-      page.evaluate((target) => {
-        const active = document.activeElement
-        const viewport = window.visualViewport
-        const result = {
-          ready: document.readyState,
-          path: window.location.origin + window.location.pathname,
-          focus: active ? `${active.tagName}#${active.id}` : null,
-          inner: `${window.innerWidth}x${window.innerHeight}`,
-          visual: viewport
-            ? `${Math.round(viewport.width)}x${Math.round(viewport.height)}@${Math.round(viewport.offsetTop)}`
-            : null,
-          scrollY: Math.round(window.scrollY)
-        }
-        const element = target && document.querySelector(target)
-        if (element) {
-          const box = element.getBoundingClientRect()
-          const top = document.elementFromPoint(
-            box.left + box.width / 2,
-            box.top + box.height / 2
-          )
-          result.target = {
-            box: [box.left, box.top, box.width, box.height].map(Math.round),
-            disabled: element.disabled === true,
-            atCentre: top ? `${top.tagName}#${top.id}` : null,
-            covered: top ? !element.contains(top) && top !== element : null
-          }
-        }
-        return result
-      }, selector),
-      new Promise((resolve) =>
-        setTimeout(() => resolve('no reply in 3s'), 3000)
-      )
-    ])
-  } catch (error) {
-    snapshot = `evaluate failed: ${error.message.split('\n')[0]}`
-  }
-  const line = `[trace +${Date.now() - traceStart}ms] ${label} ${JSON.stringify(snapshot)}`
-  process.stdout.write(`${line}\n`)
-  // Puts the same line in the BrowserStack session text log, next to the video.
-  const annotate = {
-    action: 'annotate',
-    arguments: { data: line.slice(0, 900), level: 'info' }
-  }
-  await Promise.race([
-    page.evaluate(
-      () => {},
-      `browserstack_executor: ${JSON.stringify(annotate)}`
-    ),
-    new Promise((resolve) => setTimeout(resolve, 3000))
-  ]).catch(() => {})
-}
-
 // Value shown next to a label in a GOV.UK summary list.
 export function summaryValue(page, label) {
   return page.locator(`dt:text-is("${label}") + dd`)
@@ -132,10 +71,8 @@ async function recoverZeroViewport(page) {
     .evaluate(() => window.innerWidth)
     .catch(() => undefined)
   if (width !== 0) return
-  await trace(page, 'viewport is 0 wide, bringing to front and reloading')
   await page.bringToFront().catch(() => {})
   await page.reload({ timeout: 30000 }).catch(() => {})
-  await trace(page, 'after zero-viewport recovery', '#crn')
 }
 // On iPhone 15 the bridge runs click, fill and check once with no retry, so a role lookup made a
 // moment after navigation failed with "No elements found" on a page that had loaded (FLS2-544).
@@ -239,8 +176,6 @@ export const test = base.extend({
   // A page that is already signed in. Each test gets a fresh context, so tests stay isolated.
   signedInPage: async ({ page }, use, testInfo) => {
     const { crn, password } = standardUser(testInfo.parallelIndex)
-    const device = `${testInfo.project.name} #${testInfo.parallelIndex} "${testInfo.title}"`
-    await trace(page, `${device} realDevice=${realDevice}: before goto`)
     if (realDevice) {
       // The Start now button is a link to /auth/sign-in. On real devices its click stalled while
       // the page showed the sign-in form, so go to the same URL directly. goto waits for the
@@ -248,18 +183,9 @@ export const test = base.extend({
       await page.goto('/auth/sign-in')
     } else {
       await page.goto('/')
-      await trace(page, 'after goto', '.govuk-button--start, a[role=button]')
-      try {
-        await page
-          .getByRole('button', { name: 'Start now' })
-          .click({ timeout: 20000 })
-      } catch (error) {
-        await trace(
-          page,
-          `Start now click failed: ${error.message.split('\n')[0]}`
-        )
-        throw error
-      }
+      await page
+        .getByRole('button', { name: 'Start now' })
+        .click({ timeout: 20000 })
     }
     const crnField = page.locator('#crn')
     if (realDevice) {
@@ -278,37 +204,20 @@ export const test = base.extend({
         else if (await crnField.isVisible().catch(() => false)) outcome = 'form'
         else await new Promise((resolve) => setTimeout(resolve, 500))
       }
-      await trace(page, `sign-in wait ended: ${outcome || 'timed out'}`)
       if (outcome !== 'home') await recoverZeroViewport(page)
       if (outcome === 'home') {
         await use(page)
         return
       }
     }
-    await trace(page, 'at sign-in', '#crn')
     // The DEFRA ID form is not ours, so its element ids are the only stable hooks.
     // iOS fill() does not wait for the page, so wait for the field to be visible first.
     await crnField.waitFor({ state: 'visible', timeout: 30000 })
-    await trace(page, 'crn visible', '#crn')
     await crnField.fill(crn)
-    await trace(page, 'crn filled', '#password')
     await page.locator('#password').fill(password)
-    await trace(page, 'password filled, keyboard likely open', '#next')
     await closeKeyboard(page)
-    await trace(page, 'keyboard closed', '#next')
-    try {
-      await page.locator('#next').click({ timeout: 20000 })
-    } catch (error) {
-      await trace(
-        page,
-        `Sign in click failed: ${error.message.split('\n')[0]}`,
-        '#next'
-      )
-      throw error
-    }
-    await trace(page, 'after Sign in click')
+    await page.locator('#next').click({ timeout: 20000 })
     await expect(page).toHaveURL(/\/home/)
-    await trace(page, 'on /home')
     await use(page)
   },
 
