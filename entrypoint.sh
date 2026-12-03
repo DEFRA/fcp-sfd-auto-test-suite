@@ -19,7 +19,7 @@ echo "--- End diagnostics ---"
 echo "PROFILE: $PROFILE"
 TEST_SCRIPT=test
 if [ "$PROFILE" = "browserstack" ]; then
-  TEST_SCRIPT=test:browserstack
+  TEST_SCRIPT=test:browserstack:all
 fi
 echo "TEST_SCRIPT: $TEST_SCRIPT"
 
