@@ -249,7 +249,7 @@ npx allure open allure-report
 
 ### User journey tests (FLS2-553)
 
-These close the frontend coverage gaps. All are tagged `@fls2-553`.
+These close the frontend coverage gaps (FLS2-553). Run them with `--tags '@userJourneys or @fixJourneys or @homePage'`.
 
 - `features/userJourneys.feature` (`@userJourneys`): footer pages and browser back, mistyped URLs, protected pages while signed out, the signed out page, sign out from error pages, the "contact RPA" pages and the charity and company registration redirects.
 - `features/fixJourneys.feature` (`@fixJourneys`): read only checks of the business-fix and personal-fix pages and lists, with exact text. Nothing is submitted.

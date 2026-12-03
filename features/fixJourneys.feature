@@ -4,14 +4,14 @@ Feature: Fix journeys for users with missing or incorrect details
   They use real test users that have invalid data in Test (see bin/find-test-users.js).
   Open the details page first, because that creates the fix journey in the session.
 
-  @fixJourneys @fls2-553
+  @fixJourneys
   Scenario: A business fix user is offered the business fix journey from business details
     Given I sign in as test user "BUSINESS_FIX_1" and open the "BusinessDetails" page
     Then the "Change Business address" link should point to "/business-fix?source=address"
     And the "Change Business name" link should point to "/business-fix?source=name"
     And the "Change Business telephone numbers" link should point to "/business-fix?source=phone"
 
-  @fixJourneys @fls2-553
+  @fixJourneys
   Scenario: A business fix user reads the business fix page and the list of details to update
     Given I sign in as test user "BUSINESS_FIX_1" and open the "BusinessDetails" page
     When I open the business fix journey for "address"
@@ -32,7 +32,7 @@ Feature: Fix journeys for users with missing or incorrect details
       | Country                 |
       | Business email address  |
 
-  @fixJourneys @fls2-553
+  @fixJourneys
   Scenario: A personal fix user reads the personal fix page and the list of details to update
     Given I sign in as test user "PERSONAL_FIX_1" and open the "PersonalDetails" page
     When I open the personal fix journey for "address"
@@ -47,7 +47,7 @@ Feature: Fix journeys for users with missing or incorrect details
     And the page should show "Personal address"
     And the "Back" link should point to "/personal-fix?source=address"
 
-  @fixJourneys @fls2-553
+  @fixJourneys
   Scenario Outline: A user with valid data is sent back to the details page from the fix pages
     Given I sign in as test user "STANDARD_2" and open the "<DetailsPage>" page
     When I request "<FixPath>"
