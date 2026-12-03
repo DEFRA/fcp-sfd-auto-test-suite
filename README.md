@@ -264,7 +264,15 @@ BrowserStack runs the `@browserstack` tests on real browsers. They are Playwrigh
 | Windows 11    | Chrome, Edge, Firefox            |
 | macOS Sequoia | Safari (WebKit), Chrome, Firefox |
 
-Real mobile devices (iPhone 17, iPhone 15 and Galaxy S25) are not in the default run. In CDP runs they mostly failed on BrowserStack's side (iPhones allow one context and one tab and throw "No elements found" straight after a page load, and clicks hang on the Galaxy S25). `npm run test:browserstack:mobile` runs them on demand using [`browserstack.mobile.yml`](./browserstack.mobile.yml), but expect failures. See FLS2-544.
+Real mobile devices (iPhone 17, iPhone 15 and Galaxy S25) are in [`browserstack.mobile.yml`](./browserstack.mobile.yml). On real devices the fixtures in `tests/playwright/fixtures.js` use one shared browser context for the session, wait for elements before acting, and accept an already signed-in session, because the BrowserStack device bridge is more limited than a desktop browser (FLS2-544). Scripts:
+
+| Script                             | Runs                                                   |
+| ---------------------------------- | ------------------------------------------------------ |
+| `npm run test:browserstack`        | Desktop browsers only                                  |
+| `npm run test:browserstack:mobile` | Real devices only                                      |
+| `npm run test:browserstack:all`    | Desktop, then devices (the CDP `browserstack` profile) |
+
+`test:browserstack:all` runs the devices even if desktop fails and exits non-zero if either fails. Both runs go into one Allure report.
 
 Playwright can't drive every GOV.UK browser on BrowserStack:
 

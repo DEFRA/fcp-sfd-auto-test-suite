@@ -22,6 +22,7 @@
     "test:tag": "npm run clean && cucumber-js --tags \"%TAG%\"",
     "test:browserstack": "npm run clean && node --env-file-if-exists=.env bin/run-browserstack-playwright.js",
     "test:browserstack:mobile": "npm run clean && node --env-file-if-exists=.env bin/run-browserstack-playwright.js --mobile",
+    "test:browserstack:all": "npm run clean && node --env-file-if-exists=.env bin/run-browserstack-playwright.js --all",
     "test:browserstack:cucumber": "npm run clean && node --env-file-if-exists=.env bin/run-browserstack.js",
     "test:cdp": "npm run clean && cucumber-js --config playwright.cdp.config.js",
     "report": "allure generate allure-results --single-file --clean",
