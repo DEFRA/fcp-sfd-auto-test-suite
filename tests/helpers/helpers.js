@@ -4,7 +4,7 @@ const ENVIRONMENT = process.env.ENVIRONMENT || 'test'
 export const TEST_SUITE_BASE_URL = `https://fcp-sfd-frontend.${ENVIRONMENT}.cdp-int.defra.cloud`
 
 // NEW: worker-specific standard user (0-3 maps to dedicated user)
-function getStandardUserCredentials() {
+export function getStandardUserCredentials() {
   const workerId = parseInt(process.env.CUCUMBER_WORKER_ID || '0')
   const users = [
     {
@@ -108,14 +108,32 @@ async function signIn(page, crn, password) {
 }
 
 // Signs in as the user set in USER_<KEY>_CRN, for example BUSINESS_FIX_1.
-// All named users share USER_STANDARD_PASSWORD.
+// AMEND_n and VIEW_n use their own password secrets, every other key uses USER_STANDARD_PASSWORD.
 export async function loginAsNamedUser(page, key) {
   const crn = process.env[`USER_${key}_CRN`]
-  const password = process.env.USER_STANDARD_PASSWORD
+  const passwordVar = key.startsWith('AMEND_')
+    ? 'USER_AMEND_PASSWORD'
+    : key.startsWith('VIEW_')
+      ? 'USER_VIEW_PASSWORD'
+      : 'USER_STANDARD_PASSWORD'
+  const password = process.env[passwordVar]
   if (!crn || !password) {
-    throw new Error(`USER_${key}_CRN or USER_STANDARD_PASSWORD is not set`)
+    throw new Error(`USER_${key}_CRN or ${passwordVar} is not set`)
   }
   await signIn(page, crn, password)
+}
+
+// For a user with several businesses: signs in, then picks the business by SBI
+export async function loginAsNamedUserWithBusiness(page, key, sbi) {
+  await loginAsNamedUser(page, key)
+  await selectBusiness(page, sbi)
+}
+
+export async function selectBusiness(page, sbi) {
+  await page
+    .locator(`//label[contains(normalize-space(), "SBI ${sbi}")]`)
+    .click()
+  await page.locator('#continueReplacement').click()
 }
 
 export async function loginAsAmendPermissionUser(page) {
