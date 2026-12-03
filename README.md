@@ -96,8 +96,8 @@ The following environment variables must be set locally (e.g. in `~/.zshrc` or a
 
 **Multi-business user** (home page tests, not tied to a worker)
 
-| User      | Variables                                                                                              |
-| --------- | ------------------------------------------------------------------------------------------------------ |
+| User      | Variables                                                                                                                                                                                                                                    |
+| --------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `MULTI_1` | `USER_MULTI_1_CRN` (uses `USER_STANDARD_PASSWORD`), plus `USER_MULTI_1_VIEW_SBI`, `USER_MULTI_1_FULL_SBI` and `USER_MULTI_1_OTHER_SBI` (one business each with view and full permission, and a second full permission business to switch to) |
 
 The home page scenarios also sign in as `AMEND_2..4` and `VIEW_1..4` by name, using `USER_AMEND_n_CRN` / `USER_AMEND_n_SBI` / `USER_AMEND_PASSWORD` and `USER_VIEW_n_CRN` / `USER_VIEW_n_SBI` / `USER_VIEW_PASSWORD`. Feature files refer to SBIs as `${VARIABLE_NAME}`, so real SBIs are never committed.
