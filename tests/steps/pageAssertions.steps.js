@@ -1,6 +1,7 @@
 import { Given, When, Then } from '@cucumber/cucumber'
 import { expect } from '@playwright/test'
 import {
+  fromEnv,
   loginAsNamedUserWithBusiness,
   selectBusiness
 } from '../helpers/helpers.js'
@@ -14,7 +15,7 @@ Then('the page heading should be {string}', async function (heading) {
 })
 
 Then('the page should show {string}', async function (text) {
-  await expect(this.page.locator('#main-content')).toContainText(text)
+  await expect(this.page.locator('#main-content')).toContainText(fromEnv(text))
 })
 
 // Matches the back link or a link in the main content by its visible text
@@ -41,13 +42,13 @@ Then('the page should not have a {string} link', async function (name) {
 Given(
   'I sign in as test user {string} and choose the business with SBI {string}',
   async function (key, sbi) {
-    await loginAsNamedUserWithBusiness(this.page, key, sbi)
+    await loginAsNamedUserWithBusiness(this.page, key, fromEnv(sbi))
     await this.page.waitForURL(/\/home$/, { timeout: 30000 })
   }
 )
 
 When('I choose the business with SBI {string}', async function (sbi) {
-  await selectBusiness(this.page, sbi)
+  await selectBusiness(this.page, fromEnv(sbi))
   await this.page.waitForURL(/\/home$/, { timeout: 30000 })
 })
 

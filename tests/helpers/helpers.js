@@ -123,6 +123,15 @@ export async function loginAsNamedUser(page, key) {
   await signIn(page, crn, password)
 }
 
+// Replaces ${NAME} in feature text with the value of that environment variable, so
+// feature files never carry real SBIs (the PR check blocks them).
+export function fromEnv(text) {
+  return text.replace(/\$\{(\w+)\}/g, (_, name) => {
+    if (!process.env[name]) throw new Error(`${name} is not set`)
+    return process.env[name]
+  })
+}
+
 // For a user with several businesses: signs in, then picks the business by SBI
 export async function loginAsNamedUserWithBusiness(page, key, sbi) {
   await loginAsNamedUser(page, key)
