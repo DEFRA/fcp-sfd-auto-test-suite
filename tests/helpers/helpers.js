@@ -94,10 +94,7 @@ export async function goToLandingPage(page) {
 export async function loginAsStandardUser(page) {
   // worker-specific user
   const { crn, password } = getStandardUserCredentials()
-  await goToLandingPage(page)
-  await page.locator("//input[@id='crn']").fill(crn)
-  await page.locator("//input[@id='password']").fill(password)
-  await page.locator("//button[@id='next']").click()
+  await signIn(page, crn, password)
 }
 
 async function signIn(page, crn, password) {
@@ -152,25 +149,13 @@ export async function selectBusiness(page, sbi) {
 export async function loginAsAmendPermissionUser(page) {
   // worker-specific user + SBI-based selection
   const { crn, password, sbi } = getAmendUserCredentials()
-  await goToLandingPage(page)
-  await page.locator("//input[@id='crn']").fill(crn)
-  await page.locator("//input[@id='password']").fill(password)
-  await page.locator("//button[@id='next']").click()
-  await page
-    .locator(`//label[contains(normalize-space(), "SBI ${sbi}")]`)
-    .click()
-  await page.locator("//button[@id='continueReplacement']").click()
+  await signIn(page, crn, password)
+  await selectBusiness(page, sbi)
 }
 
 export async function loginAsViewPermissionUser(page) {
   // worker-specific user + SBI-based selection
   const { crn, password, sbi } = getViewUserCredentials()
-  await goToLandingPage(page)
-  await page.locator("//input[@id='crn']").fill(crn)
-  await page.locator("//input[@id='password']").fill(password)
-  await page.locator("//button[@id='next']").click()
-  await page
-    .locator(`//label[contains(normalize-space(), "SBI ${sbi}")]`)
-    .click()
-  await page.locator('#continueReplacement').click()
+  await signIn(page, crn, password)
+  await selectBusiness(page, sbi)
 }

@@ -104,7 +104,7 @@ Feature: User journeys across the service, footer links and error recovery
     Given I sign in as the standard user
     When I request "<Path>"
     Then the page heading should be "Page not found"
-    When I follow the "Sign out" link
+    When I click the "Sign out" link
     Then the page URL should end with "/signed-out"
     And the page heading should be "You have signed out"
     When I request "/business-details"

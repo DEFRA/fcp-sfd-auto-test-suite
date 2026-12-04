@@ -43,6 +43,21 @@ Then('the page title should be {string}', async function (title) {
   await expect(this.page).toHaveTitle(title)
 })
 
+Then('the response status should be {int}', async function (status) {
+  expect(this.response.status()).toBe(status)
+})
+
+Then('the page URL should end with {string}', async function (path) {
+  await expect(this.page).toHaveURL(new RegExp(`${escapeRegExp(path)}$`), {
+    timeout: 20000
+  })
+})
+
+Then('the page URL should not end with {string}', async function (path) {
+  await this.page.waitForLoadState('domcontentloaded')
+  expect(new URL(this.page.url()).pathname.endsWith(path)).toBe(false)
+})
+
 Then('the sign in form should be shown', async function () {
   await expect(this.page.locator('#crn')).toBeVisible()
   await expect(this.page.locator('#password')).toBeVisible()

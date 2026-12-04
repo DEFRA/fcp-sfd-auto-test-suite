@@ -35,11 +35,6 @@ When('I follow the {string} link in the main content', async function (name) {
   await this.page.waitForLoadState('domcontentloaded')
 })
 
-When('I follow the {string} link', async function (name) {
-  await this.page.getByRole('link', { name, exact: true }).first().click()
-  await this.page.waitForLoadState('domcontentloaded')
-})
-
 Given('I sign in as the standard user', async function () {
   await loginAsStandardUser(this.page)
   await this.page.waitForURL(/\/home$/, { timeout: 30000 })
@@ -58,21 +53,6 @@ When('I sign in as the standard user from the sign in page', async function () {
 
 When('I request {string}', async function (path) {
   this.response = await this.page.goto(`${TEST_SUITE_BASE_URL}${path}`)
-})
-
-Then('the response status should be {int}', async function (status) {
-  expect(this.response.status()).toBe(status)
-})
-
-Then('the page URL should end with {string}', async function (path) {
-  await expect(this.page).toHaveURL(new RegExp(`${escapeRegExp(path)}$`), {
-    timeout: 20000
-  })
-})
-
-Then('the page URL should not end with {string}', async function (path) {
-  await this.page.waitForLoadState('domcontentloaded')
-  expect(new URL(this.page.url()).pathname.endsWith(path)).toBe(false)
 })
 
 Then(

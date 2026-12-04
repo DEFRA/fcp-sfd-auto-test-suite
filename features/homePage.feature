@@ -58,7 +58,7 @@ Feature: Home page for users with different permissions and several businesses
   Scenario: A user with several businesses can choose another business from the home page
     Given I sign in as test user "MULTI_1" and choose the business with SBI "${USER_MULTI_1_FULL_SBI}"
     Then the "Choose another business" link should point to "/auth/reselect-business"
-    When I follow the "Choose another business" link
+    When I click the "Choose another business" link
     And I choose the business with SBI "${USER_MULTI_1_OTHER_SBI}"
     Then the page URL should end with "/home"
     And the home page should show the business I chose
