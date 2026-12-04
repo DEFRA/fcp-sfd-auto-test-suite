@@ -94,6 +94,14 @@ The following environment variables must be set locally (e.g. in `~/.zshrc` or a
 | `PERSONAL_FIX_1` | `USER_PERSONAL_FIX_1_CRN` (uses `USER_STANDARD_PASSWORD`) |
 | `BUSINESS_FIX_1` | `USER_BUSINESS_FIX_1_CRN` (uses `USER_STANDARD_PASSWORD`) |
 
+**Multi-business user** (home page tests, not tied to a worker)
+
+| User      | Variables                                                                                                                                                                                                                                    |
+| --------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `MULTI_1` | `USER_MULTI_1_CRN` (uses `USER_STANDARD_PASSWORD`), plus `USER_MULTI_1_VIEW_SBI`, `USER_MULTI_1_FULL_SBI` and `USER_MULTI_1_OTHER_SBI` (one business each with view and full permission, and a second full permission business to switch to) |
+
+The home page scenarios also sign in as `AMEND_2..4` and `VIEW_1..4` by name, using `USER_AMEND_n_CRN` / `USER_AMEND_n_SBI` / `USER_AMEND_PASSWORD` and `USER_VIEW_n_CRN` / `USER_VIEW_n_SBI` / `USER_VIEW_PASSWORD`. Feature files refer to SBIs as `${VARIABLE_NAME}`, so real SBIs are never committed.
+
 **Environment**
 
 | Variable      | Description                                       |
@@ -238,6 +246,16 @@ npx allure open allure-report
 ```
 
 `npm run report:publish` generates the report and publishes it to S3 (used on CDP - locally the S3 step is skipped with a warning if `RESULTS_OUTPUT_S3_PATH` is not set).
+
+### User journey tests (FLS2-553)
+
+These close the frontend coverage gaps (FLS2-553). Run them with `--tags '@userJourneys or @fixJourneys or @homePage'`.
+
+- `features/userJourneys.feature` (`@userJourneys`): footer pages and browser back, mistyped URLs, protected pages while signed out, the signed out page, sign out from error pages, the "contact RPA" pages and the charity and company registration redirects.
+- `features/fixJourneys.feature` (`@fixJourneys`): read only checks of the business-fix and personal-fix pages and lists, with exact text. Nothing is submitted.
+- `features/homePage.feature` (`@homePage`): home page wording for view, amend and full permission users, and choosing another business. Uses `MULTI_1`, `AMEND_2..4` and `VIEW_1..4`.
+
+Scenarios tagged `@knownIssue` document real frontend defects and are left out of `npm test`. Run them with `npx cucumber-js --tags '@knownIssue'`.
 
 ## Production
 
