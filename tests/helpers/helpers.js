@@ -135,14 +135,18 @@ export function fromEnv(text) {
 // For a user with several businesses: signs in, then picks the business by SBI
 export async function loginAsNamedUserWithBusiness(page, key, sbi) {
   await loginAsNamedUser(page, key)
-  await selectBusiness(page, sbi)
+  return selectBusiness(page, sbi)
 }
 
+// Returns the text of the option that was chosen, so a later step can compare it with the home page
 export async function selectBusiness(page, sbi) {
-  await page
-    .locator(`//label[contains(normalize-space(), "SBI ${sbi}")]`)
-    .click()
+  const option = page.locator(
+    `//label[contains(normalize-space(), "SBI ${sbi}")]`
+  )
+  const optionText = (await option.innerText()).replace(/\s+/g, ' ')
+  await option.click()
   await page.locator('#continueReplacement').click()
+  return optionText
 }
 
 export async function loginAsAmendPermissionUser(page) {

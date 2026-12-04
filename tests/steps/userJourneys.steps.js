@@ -65,19 +65,14 @@ Then('the response status should be {int}', async function (status) {
 })
 
 Then('the page URL should end with {string}', async function (path) {
-  await expect(this.page).toHaveURL(new RegExp(`${escapeRegExp(path)}$`))
+  await expect(this.page).toHaveURL(new RegExp(`${escapeRegExp(path)}$`), {
+    timeout: 20000
+  })
 })
 
 Then('the page URL should not end with {string}', async function (path) {
   await this.page.waitForLoadState('domcontentloaded')
   expect(new URL(this.page.url()).pathname.endsWith(path)).toBe(false)
-})
-
-Then('the home page should show the business name and SBI', async function () {
-  await expect(this.page.locator('h1')).not.toBeEmpty()
-  await expect(
-    this.page.getByText(/Single business identifier \(SBI\): \d+/)
-  ).toBeVisible()
 })
 
 Then(

@@ -52,10 +52,11 @@ Feature: Fix journeys for users with missing or incorrect details
     Given I sign in as test user "STANDARD_2" and open the "<DetailsPage>" page
     When I request "<FixPath>"
     Then the page URL should end with "<DetailsPath>"
+    And the page heading should be "<Heading>"
 
     Examples:
-      | DetailsPage     | FixPath            | DetailsPath       |
-      | BusinessDetails | /business-fix      | /business-details |
-      | BusinessDetails | /business-fix-list | /business-details |
-      | PersonalDetails | /personal-fix      | /personal-details |
-      | PersonalDetails | /personal-fix-list | /personal-details |
+      | DetailsPage     | FixPath            | DetailsPath       | Heading                               |
+      | BusinessDetails | /business-fix      | /business-details | View and update your business details |
+      | BusinessDetails | /business-fix-list | /business-details | View and update your business details |
+      | PersonalDetails | /personal-fix      | /personal-details | View and update your personal details |
+      | PersonalDetails | /personal-fix-list | /personal-details | View and update your personal details |

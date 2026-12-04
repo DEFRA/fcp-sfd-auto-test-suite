@@ -7,17 +7,18 @@ Feature: Home page for users with different permissions and several businesses
   @homePage
   Scenario: A view only user sees the view wording on the home page
     Given I sign in as test user "MULTI_1" and choose the business with SBI "${USER_MULTI_1_VIEW_SBI}"
-    Then the page heading should be "Mr D W J Conway"
+    Then the home page should show the business I chose
     And the page should show "Single business identifier (SBI): ${USER_MULTI_1_VIEW_SBI}"
     And the "View your Business details" link should point to "/business-details"
     And the page should not have a "View and update your business details" link
     And the "View and update your personal details" link should point to "/personal-details"
     And the "Sign out" link should point to "/auth/sign-out"
+    And the page title should be "Your business - Farm and Land Service - GOV.UK"
 
   @homePage
   Scenario: A full permission user sees the update wording on the home page
     Given I sign in as test user "MULTI_1" and choose the business with SBI "${USER_MULTI_1_FULL_SBI}"
-    Then the page heading should be "Mr C Smith"
+    Then the home page should show the business I chose
     And the page should show "Single business identifier (SBI): ${USER_MULTI_1_FULL_SBI}"
     And the "View and update your business details" link should point to "/business-details"
     And the page should not have a "View your Business details" link
@@ -26,7 +27,8 @@ Feature: Home page for users with different permissions and several businesses
   @homePage
   Scenario Outline: A user with amend permission sees the update wording on the home page
     Given I sign in as test user "<user>" and choose the business with SBI "${USER_<user>_SBI}"
-    Then the "View and update your business details" link should point to "/business-details"
+    Then the home page should show the business I chose
+    And the "View and update your business details" link should point to "/business-details"
     And the page should not have a "View your Business details" link
     And the "View and update your personal details" link should point to "/personal-details"
     And the "Choose another business" link should point to "/auth/reselect-business"
@@ -40,7 +42,8 @@ Feature: Home page for users with different permissions and several businesses
   @homePage
   Scenario Outline: A user with view permission sees the view wording on the home page
     Given I sign in as test user "<user>" and choose the business with SBI "${USER_<user>_SBI}"
-    Then the "View your Business details" link should point to "/business-details"
+    Then the home page should show the business I chose
+    And the "View your Business details" link should point to "/business-details"
     And the page should not have a "View and update your business details" link
     And the "Choose another business" link should point to "/auth/reselect-business"
 
@@ -58,7 +61,7 @@ Feature: Home page for users with different permissions and several businesses
     When I follow the "Choose another business" link
     And I choose the business with SBI "${USER_MULTI_1_OTHER_SBI}"
     Then the page URL should end with "/home"
-    And the page heading should be "Sasha Moore"
+    And the home page should show the business I chose
     And the page should show "Single business identifier (SBI): ${USER_MULTI_1_OTHER_SBI}"
 
   @homePage
