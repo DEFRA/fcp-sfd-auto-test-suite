@@ -49,7 +49,7 @@ Feature: Fix journeys for users with missing or incorrect details
 
   @fixJourneys
   Scenario Outline: A user with valid data is sent back to the details page from the fix pages
-    Given I sign in as test user "STANDARD_2" and open the "<DetailsPage>" page
+    Given I sign in as a standard user and open the "<DetailsPage>" page
     When I request "<FixPath>"
     Then the page URL should end with "<DetailsPath>"
     And the page heading should be "<Heading>"
