@@ -269,6 +269,8 @@ To reset the history, for example after renaming lots of scenarios, delete the `
 
 A history problem never fails the run. A missing history (normal on the first run) or a failed download or upload only prints a warning.
 
+Dates in the report are shown in UK format (17/12/2026). Allure's `--lang` option has no UK English, so `npm run report` sets `lang="en-GB"` on the report page after generating it. If you pick a language from the report's Language menu, the browser remembers that choice instead.
+
 ### User journey tests (FLS2-553)
 
 These close the frontend coverage gaps (FLS2-553). Run them with `--tags '@userJourneys or @fixJourneys or @homePage'`.
