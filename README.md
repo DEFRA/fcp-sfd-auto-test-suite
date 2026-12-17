@@ -247,6 +247,28 @@ npx allure open allure-report
 
 `npm run report:publish` generates the report and publishes it to S3 (used on CDP - locally the S3 step is skipped with a warning if `RESULTS_OUTPUT_S3_PATH` is not set).
 
+If `allure-categories.json` exists, `npm run report` copies it into `allure-results/categories.json` so failures are grouped into categories.
+
+#### Report history
+
+Each CDP run starts in a fresh container, so Allure would normally only know about the current run. To keep trends between runs:
+
+1. `bin/restore-allure-history.sh` copies the history saved by the last run into `allure-results/history` before the report is built.
+2. After the report is uploaded, `bin/publish-tests.sh` saves the new history back to S3.
+
+History is kept per profile in S3, next to the run folders: `<RESULTS_OUTPUT_S3_PATH without its last folder>/_allure-history/<PROFILE>` (`default` if `PROFILE` is not set). On CDP, results go to `s3://cdp-<env>-test-results/fcp-sfd-auto-test-suite/<run id>`, so the history is in `s3://cdp-<env>-test-results/fcp-sfd-auto-test-suite/_allure-history/default`.
+
+What it adds to the report:
+
+- **Trend** (Overview page): pass/fail counts, duration, categories and retries over recent runs.
+- **Flaky**: a failing test that has both passed and failed in earlier runs gets a flaky marker (a bomb icon). Filter on it in the Suites or Behaviors view.
+- **Retries**: a test's Retries tab shows earlier attempts in the same run (Cucumber `--retry`), and its History tab shows its results in earlier runs.
+- **Categories**: failures grouped by the rules in `allure-categories.json`, with a trend across runs.
+
+To reset the history, for example after renaming lots of scenarios, delete the `_allure-history/<PROFILE>` prefix in S3. The next run starts a new history.
+
+A history problem never fails the run. A missing history (normal on the first run) or a failed download or upload only prints a warning.
+
 ### User journey tests (FLS2-553)
 
 These close the frontend coverage gaps (FLS2-553). Run them with `--tags '@userJourneys or @fixJourneys or @homePage'`.
