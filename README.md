@@ -20,14 +20,14 @@ Automated end-to-end test suite for the FCP SFD (Single Front Door) service, bui
 
 #### Node.js
 
-This project requires Node.js >= 22.13.1 (see package.json "engines"). Use nvm to manage versions.
+This project requires Node.js >= 22.22.0 (see package.json "engines"). Use nvm to manage versions.
 
 To install dependencies and use the correct Node version:
 
 ```bash
 # install Node via nvm (if needed) and switch to the repo version
-nvm install 22.13.1
-nvm use 22.13.1
+nvm install 22.22.0
+nvm use 22.22.0
 
 # install dependencies
 npm ci
