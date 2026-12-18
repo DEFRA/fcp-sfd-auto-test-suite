@@ -10,6 +10,7 @@ coverage
 .png
 allure-report/
 allure-results/
+allure-history-build/
 FAILED
 # Playwright
 /test-results/
