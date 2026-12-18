@@ -247,6 +247,10 @@ npx allure open allure-report
 
 `npm run report:publish` generates the report and publishes it to S3 (used on CDP - locally the S3 step is skipped with a warning if `RESULTS_OUTPUT_S3_PATH` is not set).
 
+A failed scenario gets a full-page screenshot and the page URL attached in the report.
+
+On CDP, `bin/allure-history.js` copies the history of earlier runs from `_allure-history` (next to the run folders in S3) before the report is built, and saves the updated history back after it is published. This gives the report its trend graphs and per-test history. If either step fails, the report still publishes without trends.
+
 ### User journey tests (FLS2-553)
 
 These close the frontend coverage gaps (FLS2-553). Run them with `--tags '@userJourneys or @fixJourneys or @homePage'`.
