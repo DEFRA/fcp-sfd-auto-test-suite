@@ -1,7 +1,7 @@
 [
   {
     "name": "Test user data changed",
-    "messageRegex": "(?s).*(no longer has invalid (personal|business) data|(navigated to|Received)[^\\n]*/(personal|business)-fix).*",
+    "messageRegex": "(?s).*(no longer has invalid (personal|business) data|waiting for navigation (to \"[^\"\\n]*/home[^\"\\n]*\" )?until[^\\n]*\\n(\\s*navigated to[^\\n]*\\n)*?\\s*navigated to \"[^\"\\n]*/(personal|business)-fix|Expected( pattern| string)?:[^\\n]*/home[^\\n]*\\nReceived( string)?:[^\\n]*/(personal|business)-fix).*",
     "matchedStatuses": ["failed", "broken"]
   },
   {

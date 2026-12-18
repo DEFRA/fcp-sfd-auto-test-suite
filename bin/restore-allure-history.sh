@@ -1,37 +1,50 @@
 #!/bin/bash
 set -u
 
-# Copies the Allure history saved by the last run (see bin/publish-tests.sh) into
-# allure-results/history so the report shows trends, flaky tests and retries.
-# History is kept per profile next to the run folders:
-#   <RESULTS_OUTPUT_S3_PATH without its last segment>/_allure-history/<profile>
+# Copies the newest Allure history saved by an earlier run (see bin/publish-tests.sh)
+# into allure-results/history so the report shows trends, flaky tests and retries.
+# The id of the history used is written to allure-results/.allure-history-base so
+# publish-tests.sh can tell if another run saved a newer one in the meantime.
 # A missing or broken history never fails the run.
+
+LIB="$(dirname "$0")/allure-history-lib.sh"
+if [ ! -f "$LIB" ]; then
+  echo "WARNING: $LIB not found, skipping Allure history restore"
+  exit 0
+fi
+# shellcheck source=bin/allure-history-lib.sh
+. "$LIB"
 
 if [ -z "${RESULTS_OUTPUT_S3_PATH:-}" ]; then
   echo "WARNING: RESULTS_OUTPUT_S3_PATH is not set, skipping Allure history restore"
   exit 0
 fi
 
-RESULTS_PATH="${RESULTS_OUTPUT_S3_PATH%/}"
-HISTORY_PATH="${RESULTS_PATH%/*}/_allure-history/${PROFILE:-default}"
-HISTORY_DIR="$PWD/allure-results/history"
+RESULTS_DIR="$PWD/allure-results"
+BASE_FILE="$RESULTS_DIR/.allure-history-base"
+HISTORY_PATH=$(allure_history_path)
+rm -f "$BASE_FILE"
 
 echo "Restoring Allure history from $HISTORY_PATH"
 
-if ! mkdir -p "$HISTORY_DIR"; then
-  echo "WARNING: could not create $HISTORY_DIR, skipping Allure history restore"
+LATEST_ID=$(read_latest_history_id "$HISTORY_PATH")
+case $? in
+  1)
+    echo "WARNING: no Allure history found at $HISTORY_PATH (normal on the first run)"
+    exit 0
+    ;;
+  2)
+    echo "WARNING: could not read $HISTORY_PATH/latest, the report will have no trend"
+    exit 0
+    ;;
+esac
+
+if ! download_history "$HISTORY_PATH" "$LATEST_ID" "$RESULTS_DIR/history"; then
+  echo "WARNING: could not download Allure history from $HISTORY_PATH/runs/$LATEST_ID, the report will have no trend"
   exit 0
 fi
 
-if ! aws s3 cp --quiet "$HISTORY_PATH/" "$HISTORY_DIR/" --recursive; then
-  echo "WARNING: could not restore Allure history from $HISTORY_PATH (normal on the first run), the report will have no trend"
-  exit 0
-fi
-
-FILE_COUNT=$(find "$HISTORY_DIR" -type f | wc -l | tr -d ' ')
-if [ "$FILE_COUNT" -eq 0 ]; then
-  echo "WARNING: no Allure history found at $HISTORY_PATH (normal on the first run)"
-else
-  echo "Restored $FILE_COUNT Allure history file(s) from $HISTORY_PATH"
-fi
+printf '%s\n' "$LATEST_ID" > "$BASE_FILE"
+FILE_COUNT=$(find "$RESULTS_DIR/history" -type f | wc -l | tr -d ' ')
+echo "Restored $FILE_COUNT Allure history file(s) from $HISTORY_PATH/runs/$LATEST_ID"
 exit 0

@@ -253,10 +253,19 @@ If `allure-categories.json` exists, `npm run report` copies it into `allure-resu
 
 Each CDP run starts in a fresh container, so Allure would normally only know about the current run. To keep trends between runs:
 
-1. `bin/restore-allure-history.sh` copies the history saved by the last run into `allure-results/history` before the report is built.
+1. `bin/restore-allure-history.sh` copies the newest saved history into `allure-results/history` before the report is built.
 2. After the report is uploaded, `bin/publish-tests.sh` saves the new history back to S3.
 
-History is kept per profile in S3, next to the run folders: `<RESULTS_OUTPUT_S3_PATH without its last folder>/_allure-history/<PROFILE>` (`default` if `PROFILE` is not set). On CDP, results go to `s3://cdp-<env>-test-results/fcp-sfd-auto-test-suite/<run id>`, so the history is in `s3://cdp-<env>-test-results/fcp-sfd-auto-test-suite/_allure-history/default`.
+History is kept per profile (`default` if `PROFILE` is not set) in S3, next to the run folders. The results root is `RESULTS_OUTPUT_S3_PATH` without its last folder. On CDP that is `s3://cdp-<env>-test-results/fcp-sfd-auto-test-suite`.
+
+- `<results root>/_allure-history/<profile>/runs/<run id>/` holds the history saved by one run.
+- `<results root>/_allure-history/<profile>/latest` is a small file with the run id of the newest complete history.
+
+A run uploads its own history folder first and only then updates `latest`, so a failed or partial upload never replaces the good history.
+
+If the restore fails (for example a network error), that run's report has no trend. The save step reads `latest` again and builds on it, so the history is not lost.
+
+If two runs of the same profile overlap, the second to finish sees that `latest` has changed, rebuilds its history on top of the other run's and then saves it, so both runs stay in the trend.
 
 What it adds to the report:
 
@@ -265,7 +274,7 @@ What it adds to the report:
 - **Retries**: a test's Retries tab shows earlier attempts in the same run (Cucumber `--retry`), and its History tab shows its results in earlier runs.
 - **Categories**: failures grouped by the rules in `allure-categories.json`, with a trend across runs.
 
-To reset the history, for example after renaming lots of scenarios, delete the `_allure-history/<PROFILE>` prefix in S3. The next run starts a new history.
+The suite can't delete from S3, so each run leaves its small history folder (a few files) behind. To reset the history, for example after renaming lots of scenarios, ask the CDP team to delete `_allure-history/<profile>/latest`. The suite's role has no delete permission. The next run then starts a new history.
 
 A history problem never fails the run. A missing history (normal on the first run) or a failed download or upload only prints a warning.
 
