@@ -4,7 +4,7 @@
   "type": "module",
   "description": "",
   "engines": {
-    "node": ">=22.13.1",
+    "node": ">=22.22.0",
     "npm": ">=11.10.0"
   },
   "author": "Defra DDTS",
@@ -40,18 +40,18 @@
     "check:synthetic-ids": "sfd-id-check --staged"
   },
   "dependencies": {
-    "undici": "8.3.0"
+    "undici": "8.14.1"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.0",
     "@cucumber/cucumber": "12.9.0",
-    "@faker-js/faker": "10.4.0",
+    "@faker-js/faker": "10.6.0",
     "@playwright/test": "1.62.1",
     "@types/node": "24.1.0",
     "allure-commandline": "2.42.0",
     "allure-cucumberjs": "3.9.0",
     "allure-playwright": "3.9.0",
-    "browserstack-node-sdk": "1.80.3",
+    "browserstack-node-sdk": "1.81.10",
     "eslint": "8.57.0",
     "eslint-config-prettier": "9.1.0",
     "eslint-config-standard": "17.1.0",
@@ -61,5 +61,10 @@
     "husky": "9.1.7",
     "playwright": "1.62.1",
     "prettier": "3.8.3"
+  },
+  "overrides": {
+    "basic-ftp": "6.2.6",
+    "brace-expansion@^1": "1.1.22",
+    "semver@^7": "7.8.6"
   }
 }
