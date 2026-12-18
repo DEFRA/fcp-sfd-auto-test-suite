@@ -247,6 +247,39 @@ npx allure open allure-report
 
 `npm run report:publish` generates the report and publishes it to S3 (used on CDP - locally the S3 step is skipped with a warning if `RESULTS_OUTPUT_S3_PATH` is not set).
 
+If `allure-categories.json` exists, `npm run report` copies it into `allure-results/categories.json` so failures are grouped into categories.
+
+#### Report history
+
+Each CDP run starts in a fresh container, so Allure would normally only know about the current run. To keep trends between runs:
+
+1. `bin/restore-allure-history.sh` copies the newest saved history into `allure-results/history` before the report is built.
+2. After the report is uploaded, `bin/publish-tests.sh` saves the new history back to S3.
+
+History is kept per profile (`default` if `PROFILE` is not set) in S3, next to the run folders. The results root is `RESULTS_OUTPUT_S3_PATH` without its last folder. On CDP that is `s3://cdp-<env>-test-results/fcp-sfd-auto-test-suite`.
+
+- `<results root>/_allure-history/<profile>/runs/<run id>/` holds the history saved by one run.
+- `<results root>/_allure-history/<profile>/latest` is a small file with the run id of the newest complete history.
+
+A run uploads its own history folder first and only then updates `latest`, so a failed or partial upload never replaces the good history.
+
+If the restore fails (for example a network error), that run's report has no trend. The save step reads `latest` again and builds on it, so the history is not lost.
+
+If two runs of the same profile overlap, the second to finish sees that `latest` has changed, rebuilds its history on top of the other run's and then saves it, so both runs stay in the trend.
+
+What it adds to the report:
+
+- **Trend** (Overview page): pass/fail counts, duration, categories and retries over recent runs.
+- **Flaky**: a failing test that has both passed and failed in earlier runs gets a flaky marker (a bomb icon). Filter on it in the Suites or Behaviors view.
+- **Retries**: a test's Retries tab shows earlier attempts in the same run (Cucumber `--retry`), and its History tab shows its results in earlier runs.
+- **Categories**: failures grouped by the rules in `allure-categories.json`, with a trend across runs.
+
+The suite can't delete from S3, so each run leaves its small history folder (a few files) behind. To reset the history, for example after renaming lots of scenarios, ask the CDP team to delete `_allure-history/<profile>/latest`. The suite's role has no delete permission. The next run then starts a new history.
+
+A history problem never fails the run. A missing history (normal on the first run) or a failed download or upload only prints a warning.
+
+Dates in the report are shown in UK format (17/12/2026). Allure's `--lang` option has no UK English, so `npm run report` sets `lang="en-GB"` on the report page after generating it. If you pick a language from the report's Language menu, the browser remembers that choice instead.
+
 ### User journey tests (FLS2-553)
 
 These close the frontend coverage gaps (FLS2-553). Run them with `--tags '@userJourneys or @fixJourneys or @homePage'`.

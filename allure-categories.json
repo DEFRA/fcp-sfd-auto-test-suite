@@ -1,0 +1,36 @@
+[
+  {
+    "name": "Test user data changed",
+    "messageRegex": "(?s).*(no longer has invalid (personal|business) data|waiting for navigation (to \"[^\"\\n]*/home[^\"\\n]*\" )?until[^\\n]*\\n(\\s*navigated to[^\\n]*\\n)*?\\s*navigated to \"[^\"\\n]*/(personal|business)-fix|Expected( pattern| string)?:[^\\n]*/home[^\\n]*\\nReceived( string)?:[^\\n]*/(personal|business)-fix).*",
+    "matchedStatuses": ["failed", "broken"]
+  },
+  {
+    "name": "Missing config or secret",
+    "messageRegex": "(?s).*is not set.*",
+    "matchedStatuses": ["failed", "broken"]
+  },
+  {
+    "name": "Environment unreachable or browser closed",
+    "messageRegex": "(?s).*(net::ERR_|ECONNREFUSED|ECONNRESET|ENOTFOUND|EAI_AGAIN|returned (502|503|504|no response)|Target page, context or browser has been closed).*",
+    "matchedStatuses": ["failed", "broken"]
+  },
+  {
+    "name": "Accessibility problems",
+    "messageRegex": "(?s).*(accessibility violation\\(s\\) on|keyboard problem\\(s\\) on|page scrolls horizontally|Accessibility scan evaluated no rules).*",
+    "matchedStatuses": ["failed", "broken"]
+  },
+  {
+    "name": "Timeouts",
+    "messageRegex": "(?s).*(Timeout \\d+ms exceeded|function timed out).*",
+    "matchedStatuses": ["failed", "broken"]
+  },
+  {
+    "name": "Assertion failures",
+    "messageRegex": "(?s).*expect\\(.*",
+    "matchedStatuses": ["failed"]
+  },
+  {
+    "name": "Broken tests (code errors)",
+    "matchedStatuses": ["broken"]
+  }
+]
