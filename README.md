@@ -20,14 +20,14 @@ Automated end-to-end test suite for the FCP SFD (Single Front Door) service, bui
 
 #### Node.js
 
-This project requires Node.js >= 22.13.1 (see package.json "engines"). Use nvm to manage versions.
+This project requires Node.js >= 22.24.0 (see package.json "engines"). Use nvm to manage versions.
 
 To install dependencies and use the correct Node version:
 
 ```bash
 # install Node via nvm (if needed) and switch to the repo version
-nvm install 22.13.1
-nvm use 22.13.1
+nvm install 22.24.0
+nvm use 22.24.0
 
 # install dependencies
 npm ci
@@ -246,6 +246,8 @@ npx allure open allure-report
 ```
 
 `npm run report:publish` generates the report and publishes it to S3 (used on CDP - locally the S3 step is skipped with a warning if `RESULTS_OUTPUT_S3_PATH` is not set).
+
+A failed scenario gets a full-page screenshot and the page URL attached in the report.
 
 If `allure-categories.json` exists, `npm run report` copies it into `allure-results/categories.json` so failures are grouped into categories.
 
