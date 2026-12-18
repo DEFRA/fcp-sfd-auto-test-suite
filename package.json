@@ -15,7 +15,7 @@
     "components": "test/components"
   },
   "scripts": {
-    "clean": "rm -rf allure-results && rm -rf allure-report",
+    "clean": "rm -rf allure-results && rm -rf allure-report && rm -rf allure-history-build",
     "test": "npm run clean && cucumber-js --tags \"not @accessibility and not @knownIssue\"",
     "test:smoke": "npm run clean && cucumber-js --tags '@smoke'",
     "test:a11y": "npm run clean && node bin/run-a11y.js",
@@ -26,7 +26,7 @@
     "test:browserstack:cucumber": "npm run clean && node --env-file-if-exists=.env bin/run-browserstack.js",
     "test:cdp": "npm run clean && cucumber-js --config playwright.cdp.config.js",
     "report": "allure generate allure-results --single-file --clean",
-    "report:publish": "npm run report && ./bin/publish-tests.sh",
+    "report:publish": "node bin/allure-history.js restore && npm run report && ./bin/publish-tests.sh && node bin/allure-history.js save",
     "fix:test-users": "node bin/fix-test-users.js",
     "test:unit": "node --test \"tests/unit/**/*.test.js\"",
     "find:test-users": "node bin/find-test-users.js",
