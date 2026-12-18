@@ -247,6 +247,8 @@ npx allure open allure-report
 
 `npm run report:publish` generates the report and publishes it to S3 (used on CDP - locally the S3 step is skipped with a warning if `RESULTS_OUTPUT_S3_PATH` is not set).
 
+A failed scenario gets a full-page screenshot and the page URL attached in the report.
+
 If `allure-categories.json` exists, `npm run report` copies it into `allure-results/categories.json` so failures are grouped into categories.
 
 #### Report history
