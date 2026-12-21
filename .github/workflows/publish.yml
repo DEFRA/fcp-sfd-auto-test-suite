@@ -24,6 +24,6 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Build the test suite
-        uses: DEFRA/cdp-build-action/build-test@c67a9479c68d8259423c256412f6e66657f7a631 # main
+        uses: DEFRA/cdp-build-action/build-test@3e36385ac949cdfdd36afc789cd6c6018d8b4a35 # main
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
