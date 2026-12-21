@@ -4,7 +4,7 @@
   "type": "module",
   "description": "",
   "engines": {
-    "node": ">=22.24.0",
+    "node": "^22.24.0 || 24 || >=26",
     "npm": ">=11.10.0"
   },
   "author": "Defra DDTS",
@@ -43,24 +43,25 @@
     "undici": "8.14.1"
   },
   "devDependencies": {
-    "@axe-core/playwright": "4.14.0",
-    "@cucumber/cucumber": "12.9.0",
+    "@axe-core/playwright": "4.14.1",
+    "@cucumber/cucumber": "13.3.0",
+    "@eslint/js": "10.0.1",
     "@faker-js/faker": "10.6.0",
     "@playwright/test": "1.62.1",
-    "@types/node": "24.1.0",
-    "allure-commandline": "2.42.0",
-    "allure-cucumberjs": "3.9.0",
-    "allure-playwright": "3.9.0",
+    "@types/node": "22.20.8",
+    "allure-commandline": "2.46.2",
+    "allure-cucumberjs": "3.16.0",
+    "allure-playwright": "3.16.0",
     "browserstack-node-sdk": "1.81.6",
-    "eslint": "8.57.0",
-    "eslint-config-prettier": "9.1.0",
-    "eslint-config-standard": "17.1.0",
-    "eslint-plugin-prettier": "5.5.5",
+    "eslint": "10.17.0",
+    "eslint-config-prettier": "10.2.0",
+    "eslint-plugin-prettier": "5.5.7",
     "fcp-sfd-core": "github:DEFRA/fcp-sfd-core#95f58ade56b2d0dd0f15bdcba6a5f37a54bcc939",
-    "global-agent": "3.0.0",
+    "global-agent": "4.1.10",
     "husky": "9.1.7",
+    "neostandard": "0.14.2",
     "playwright": "1.62.1",
-    "prettier": "3.8.3"
+    "prettier": "3.10.3"
   },
   "overrides": {
     "basic-ftp": "6.2.6",

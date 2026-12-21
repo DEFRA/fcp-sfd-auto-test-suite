@@ -1,5 +1,4 @@
 #!/usr/bin/env node
-/* eslint-disable no-console */
 // Repairs test users whose personal details fail validation in the frontend.
 //
 // When the personal details interrupter is enabled, a user with invalid

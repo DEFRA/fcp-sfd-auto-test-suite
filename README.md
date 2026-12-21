@@ -20,7 +20,7 @@ Automated end-to-end test suite for the FCP SFD (Single Front Door) service, bui
 
 #### Node.js
 
-This project requires Node.js >= 22.24.0 (see package.json "engines"). Use nvm to manage versions.
+This project requires Node.js 22 (22.24.0 or later), 24, or 26 and above (see package.json "engines"). Cucumber 13 does not support Node 23 or 25. Use nvm to manage versions.
 
 To install dependencies and use the correct Node version:
 

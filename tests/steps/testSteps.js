@@ -1,4 +1,3 @@
-/* eslint-disable prettier/prettier */
 import { Given, When, Then } from '@cucumber/cucumber'
 import { expect } from '@playwright/test'
 import { faker } from '@faker-js/faker'
