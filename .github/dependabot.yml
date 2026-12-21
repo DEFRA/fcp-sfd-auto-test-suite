@@ -30,6 +30,9 @@ updates:
         versions: ['>=1.63.0']
       - dependency-name: '@playwright/test'
         versions: ['>=1.63.0']
+      # Keep @types/node on the same major as the Node runtime in .nvmrc.
+      - dependency-name: '@types/node'
+        update-types: ['version-update:semver-major']
     groups:
       npm-security:
         applies-to: security-updates
@@ -40,6 +43,8 @@ updates:
         patterns:
           - eslint
           - eslint-*
+          - '@eslint/*'
+          - neostandard
           - prettier
       tools:
         applies-to: version-updates
