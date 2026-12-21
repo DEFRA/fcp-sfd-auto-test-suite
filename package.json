@@ -52,7 +52,7 @@
     "allure-commandline": "2.46.2",
     "allure-cucumberjs": "3.16.0",
     "allure-playwright": "3.16.0",
-    "browserstack-node-sdk": "1.81.6",
+    "browserstack-node-sdk": "1.81.8",
     "eslint": "10.17.0",
     "eslint-config-prettier": "10.2.0",
     "eslint-plugin-prettier": "5.5.7",
