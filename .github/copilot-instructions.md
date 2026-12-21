@@ -30,7 +30,7 @@ Running a single test or scenario
 
 ## Key repo conventions
 
-- Node engine: requires Node >= 22.13.1 (see package.json engines).
+- Node engine: requires Node >= 22.24.0 (see package.json engines).
 - Aliases: package.json defines aliases for imports — `~` -> root, `page-objects` -> `test/page-objects`, `components` -> `test/components`.
 - Environment: docker/config/defaults.env contains defaults (REDIS_HOST=redis, MONGO_URI, LOCALSTACK endpoints). When running compose, pass this env file to ensure services resolve.
 - Cache toggle: `USE_SINGLE_INSTANCE_CACHE=true` enables single-instance cache; override to skip Redis in local runs.

@@ -10,6 +10,7 @@ import {
   AfterAll,
   setWorldConstructor,
   setDefaultTimeout,
+  Status,
   World
 } from '@cucumber/cucumber'
 import { chromium } from 'playwright'
@@ -87,15 +88,19 @@ Before(async function () {
   this.page = await this.context.newPage()
 })
 
-After({ order: 1 }, async function (scenario) {
-  // Capture screenshot for failed scenario
-  if (scenario.result.status === 'FAILED' && this.page) {
-    //  const screenshot = await this.page.screenshot()
-    // allure.attachment('Screenshot', screenshot, 'image/png')
+// One hook, so the screenshot is taken before the context is closed.
+// Cucumber runs After hooks in reverse order and has no ordering option.
+After(async function (scenario) {
+  if (scenario.result?.status === Status.FAILED && this.page) {
+    try {
+      const screenshot = await this.page.screenshot({ fullPage: true })
+      this.attach(screenshot, 'image/png')
+      this.attach(`URL at failure: ${this.page.url()}`, 'text/plain')
+    } catch {
+      // Page already closed or unresponsive; the failure itself is still reported
+    }
   }
-})
 
-After({ order: 2 }, async function () {
   if (this.context) await this.context.close()
 })
 

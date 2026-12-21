@@ -1969,5 +1969,10 @@ function generateValidationTestData(field, length) {
         break
     }
   }
-  return value.substring(0, length)
+  const result = value.substring(0, length)
+  // The frontend trims input before checking its length, so a value that starts
+  // or ends with a space would be one character shorter than the length under test.
+  return result === result.trim()
+    ? result
+    : generateValidationTestData(field, length)
 }
